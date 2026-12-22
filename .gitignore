@@ -1,0 +1,28 @@
+# Python virtual environment & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Large downloaded/trained AI model files
+models/*.bin
+models/*.safetensors
+models/*.pt
+models/*.pth
+
+# Local database & temporary files
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+*.log
+.DS_Store
+
+# Environment variables & Streamlit secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Local Windows helper scripts (contain local PC path)
+activate_env.ps1
+run_app.ps1

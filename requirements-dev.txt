@@ -1,0 +1,5 @@
+# Optional training / evaluation dependencies (not needed for web deployment)
+-r requirements.txt
+datasets>=3.0.0
+scikit-learn>=1.5.0
+matplotlib>=3.9.0
