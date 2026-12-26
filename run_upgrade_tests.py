@@ -236,6 +236,7 @@ def main() -> None:
         shutil.copy2(DB_PATH, BACKUP_DB)
         with closing(sqlite3.connect(str(BACKUP_DB))) as c:
             old_ids = [r[0] for r in c.execute("SELECT id FROM predictions ORDER BY id;").fetchall()]
+            old_unassigned = c.execute("SELECT COUNT(*) FROM predictions WHERE user_id IS NULL;").fetchone()[0]
         init_db(DB_PATH)
         with closing(get_connection(DB_PATH)) as c:
             new_ids = [r[0] for r in c.execute("SELECT id FROM predictions ORDER BY id;").fetchall()]
@@ -247,8 +248,8 @@ def main() -> None:
         )
         check(
             "Legacy records kept unassigned (never leaked to new users)",
-            count_unassigned_legacy_records(DB_PATH) == len(old_ids),
-            f"unassigned_legacy={count_unassigned_legacy_records(DB_PATH)}",
+            count_unassigned_legacy_records(DB_PATH) == old_unassigned,
+            f"unassigned_legacy={count_unassigned_legacy_records(DB_PATH)} (before={old_unassigned})",
         )
 
     print("\n" + "=" * 74)
@@ -293,9 +294,17 @@ def main() -> None:
         check("UI Dashboard renders real charts with 1 analysis", len(at.exception) == 0,
               f"exceptions={len(at.exception)}, charts={len(at.get('plotly_chart'))}")
 
-        # Step F: About Project page renders cleanly
-        at.sidebar.radio(key="nav_radio").set_value("About Project").run()
-        check("UI About Project renders cleanly", len(at.exception) == 0, f"exceptions={len(at.exception)}")
+        # Step F: About Project is restricted to authenticated admin users
+        non_admin_options = list(at.sidebar.radio(key="nav_radio").options)
+        at.session_state["active_page"] = "About Project"
+        at.run()
+        check(
+            "UI About Project blocked for non-admin user",
+            len(at.exception) == 0
+            and "About Project" not in non_admin_options
+            and at.session_state["active_page"] == "Dashboard",
+            f"options={non_admin_options}, redirected_to={at.session_state['active_page']}",
+        )
 
         # Step G: Sign Out returns to Login screen cleanly
         [b for b in at.button if b.label == "Sign Out"][0].click().run()

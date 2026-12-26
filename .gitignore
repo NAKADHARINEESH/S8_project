@@ -21,6 +21,7 @@ data/*.db-shm
 # Environment variables & Streamlit secrets
 .env
 .env.*
+!.env.example
 .streamlit/secrets.toml
 
 # Local Windows helper scripts (contain local PC path)

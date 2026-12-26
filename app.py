@@ -483,6 +483,17 @@ SAAS_CSS = """
         padding-top: 1rem;
         border-top: 1px solid #E2E8F0;
     }
+    @media (max-width: 768px) {
+        .block-container { padding: 1rem 0.75rem 2rem 0.75rem; }
+        .auth-hero { padding: 1.5rem 1.25rem; }
+        .auth-brand { font-size: 1.5rem; }
+        .page-hero { padding: 1.15rem 1.15rem; }
+        .page-hero h1 { font-size: 1.28rem; }
+        .kpi-value { font-size: 1.4rem; }
+        .kpi-card { margin-bottom: 0.6rem; }
+        .activity-row { flex-direction: column; align-items: flex-start; gap: 0.45rem; }
+        .verdict-title { font-size: 1.08rem; }
+    }
 </style>
 """
 st.markdown(SAAS_CSS, unsafe_allow_html=True)
