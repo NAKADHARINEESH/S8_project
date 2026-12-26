@@ -9,6 +9,9 @@ transformers>=4.45.0
 sentencepiece>=0.2.0
 protobuf>=4.25.0
 
+# Fact Verification & Web Retrieval
+requests>=2.31.0
+
 # Data & Language Detection
 pandas>=2.2.0
 numpy>=1.26.0

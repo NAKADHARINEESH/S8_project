@@ -1,18 +1,24 @@
 # Transformer-Based Multilingual Fake News Detection and Misinformation Analysis System
 
-A simple, functional final-year CSE project built completely in **Python** with **Streamlit**, **Hugging Face Transformers**, **PyTorch (CPU)**, **Plotly**, and **SQLite**.
+Premium AI SaaS web application (**Misinformation Analysis System**) built completely in **Python** with **Streamlit**, **Hugging Face Transformers (`mDeBERTa-v3`)**, **PyTorch (CPU)**, **Plotly**, and **SQLite**.
 
 ## Project Structure
 
-- `app.py` — Streamlit web interface (Analyze News, History, Dashboard, About tabs + demo samples)
-- `config.py` — Central settings, model configuration, language names, and misinformation keyword lists
+- `app.py` — Premium SaaS Streamlit interface (Login/Signup gate, Dashboard, Analyze & Verify, History, About Project)
+- `config.py` — Official branding, auth/session settings, model configuration, language names, and misinformation cues
 - `modules/` — Modular Python backend:
+  - `auth.py` — Genuine user authentication (`scrypt` salted password hashing, expiring SHA-256 backend sessions, logout revocation)
   - `preprocessor.py` — Text cleaning, validation (including Unicode letter check), and text stats
   - `language_detector.py` — Automatic language detection (`langdetect`)
+  - `translator.py` — Cross-lingual normalization & explanation translation (free MyMemory API, graceful offline fallback)
+  - `claim_extractor.py` — Entities, abbreviations, dates/years, numbers, locations, temporal flags, and search query builder
+  - `evidence_retriever.py` — Real public source retrieval (Wikipedia EN/native, Wikidata, Google News RSS, optional Google Fact Check Tools API)
+  - `fact_verifier.py` — Independent evidence verification engine reusing `mDeBERTa-v3` NLI (`LIKELY TRUE`, `LIKELY FALSE`, `MISLEADING`, `UNVERIFIED`)
   - `predictor.py` — Dual-mode multilingual Transformer (`mDeBERTa-v3-base-mnli-xnli` or local fine-tuned model in `models/`)
   - `analyzer.py` — Explainable misinformation cues, tone label, and weighted risk level
-  - `database.py` — SQLite storage (`predictions` & `user_feedback` tables with cascade delete)
-  - `pipeline.py` — End-to-end `analyze_news()` coordinator
+  - `demo_samples.py` — 15 non-sports multilingual illustrative examples (health, politics, finance, scams, WhatsApp forwards, general news, public notices)
+  - `database.py` — SQLite storage with safe non-destructive migrations, strict `user_id` ownership enforcement, and sequential per-user history numbering (`1, 2, 3...`)
+  - `pipeline.py` — End-to-end `analyze_news()` coordinator keeping binary AI style prediction and 4-class evidence classification separate
 - `models/` — Drop your own fine-tuned `XLM-RoBERTa`/`mBERT` model (`config.json` + weights) here to upgrade automatically
 - `data/` — Local SQLite database (`fakenews.db`) created automatically on run
 - `notebooks/` — Space for your Google Colab fine-tuning notebook
@@ -38,7 +44,18 @@ Then open `http://localhost:8501` in your browser (it usually opens automaticall
 
 ```powershell
 .\activate_env.ps1
-python run_full_tests.py
+python run_upgrade_tests.py
 ```
+
+## Optional API Key Setup (Google Fact Check Tools API)
+
+No API key is required for **Wikipedia**, **Wikidata**, **Google News RSS**, or basic **MyMemory** translation.
+To also query **Google Fact Check Tools API** (PolitiFact, Snopes, AltNews, BoomLive, etc.):
+1. Copy `.env.example` to `.env` (never commit `.env`!).
+2. Add your free key from Google Cloud Console: `GOOGLE_FACT_CHECK_API_KEY=your_key_here`
+3. For Streamlit Community Cloud, add it in **App Settings → Secrets**:
+   ```toml
+   GOOGLE_FACT_CHECK_API_KEY = "your_key_here"
+   ```
 
 *(Note: On Windows with OneDrive, keep the virtual environment outside OneDrive, e.g. `%USERPROFILE%\venvs\fakenews_venv`, so OneDrive does not slowly sync thousands of library files.)*

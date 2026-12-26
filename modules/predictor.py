@@ -173,6 +173,56 @@ class FakeNewsPredictor:
             "model_name": self.model_name,
         }
 
+    def infer_nli_batch(self, pairs: list) -> list:
+        """Run Natural Language Inference on (premise, hypothesis) pairs.
+
+        Reuses the already-loaded Transformer model in RAM so the Fact
+        Verification Engine adds ZERO extra memory overhead!
+
+        Returns a list of dicts with 'entailment', 'neutral', 'contradiction'
+        probabilities (each 0.0 to 1.0). Returns empty list if the active
+        model is a binary Real/Fake fine-tuned model without NLI labels.
+        """
+        if not pairs:
+            return []
+        self.load_model()
+
+        label2id = {
+            str(k).lower(): int(v)
+            for k, v in (self.model.config.label2id or {}).items()
+        }
+        if "entailment" not in label2id or "contradiction" not in label2id:
+            return []
+
+        ent_idx = label2id["entailment"]
+        con_idx = label2id["contradiction"]
+        neu_idx = label2id.get("neutral", -1)
+
+        premises = [str(p) for p, _ in pairs]
+        hypotheses = [str(h) for _, h in pairs]
+
+        inputs = self.tokenizer(
+            premises,
+            hypotheses,
+            padding=True,
+            truncation=True,
+            max_length=MAX_TOKEN_LENGTH,
+            return_tensors="pt",
+        ).to(self.device)
+
+        with torch.no_grad():
+            logits = self.model(**inputs).logits
+            probs = torch.softmax(logits, dim=-1).cpu().tolist()
+
+        results = []
+        for row in probs:
+            results.append({
+                "entailment": float(row[ent_idx]),
+                "contradiction": float(row[con_idx]),
+                "neutral": float(row[neu_idx]) if neu_idx >= 0 else 0.0,
+            })
+        return results
+
 
 # Cached singleton instance so the model is loaded only once per session
 _cached_predictor: Optional[FakeNewsPredictor] = None

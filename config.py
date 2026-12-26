@@ -1,6 +1,26 @@
-"""Central configuration settings for the Fake News Detection backend."""
+"""Central configuration settings for the Misinformation Analysis System."""
 
+import os
 from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# Official Project Identity & Branding
+# ---------------------------------------------------------------------------
+OFFICIAL_PROJECT_TITLE = (
+    "Transformer-Based Multilingual Fake News Detection "
+    "and Misinformation Analysis System"
+)
+APP_BRAND_NAME = "Misinformation Analysis System"
+APP_TAGLINE = (
+    "Enterprise-grade multilingual Transformer analysis paired with "
+    "independent evidence-based verification."
+)
+
+# ---------------------------------------------------------------------------
+# Authentication & Session Security Settings
+# ---------------------------------------------------------------------------
+SESSION_TTL_HOURS = int(os.environ.get("SESSION_TTL_HOURS", "12"))
+MIN_PASSWORD_LENGTH = 8
 
 # ---------------------------------------------------------------------------
 # Project Paths
@@ -28,6 +48,101 @@ ZERO_SHOT_FAKE_HYPOTHESIS = "This text is fake news, misinformation, or a hoax."
 
 # Maximum tokens the Transformer model reads at once (standard limit is 512)
 MAX_TOKEN_LENGTH = 512
+
+# ---------------------------------------------------------------------------
+# Fact Verification Engine Settings
+# ---------------------------------------------------------------------------
+# Optional API keys read ONLY from environment variables (never hardcoded!)
+GOOGLE_FACT_CHECK_API_KEY = os.environ.get("GOOGLE_FACT_CHECK_API_KEY", "").strip()
+MYMEMORY_EMAIL = os.environ.get("MYMEMORY_EMAIL", "").strip()
+
+HTTP_USER_AGENT = "MultilingualFactCheckS8/2.0 (https://github.com/NAKADHARINEESH; academic-fact-verification)"
+RETRIEVAL_TIMEOUT = 10  # seconds per API request
+ENABLE_FACT_VERIFICATION_DEFAULT = True
+
+# Four standard evidence-based verification verdicts
+VERDICT_TRUE = "LIKELY TRUE"
+VERDICT_FALSE = "LIKELY FALSE"
+VERDICT_MISLEADING = "MISLEADING"
+VERDICT_UNVERIFIED = "UNVERIFIED"
+
+# Four user-facing combined classification categories
+CLASS_REAL = "Real"
+CLASS_FAKE = "Fake"
+CLASS_MISLEADING = "Misleading"
+CLASS_UNVERIFIED = "Unverified"
+
+# Reputable domains used to assign source credibility tiers (domain suffix/match)
+OFFICIAL_AND_FACTCHECK_DOMAINS = {
+    "pib.gov.in", "gov.in", "nic.in", "who.int", "un.org", "unesco.org",
+    "nasa.gov", "isro.gov.in", "rbi.org.in", "iplt20.com", "bcci.tv",
+    "icc-cricket.com", "fifa.com", "olympics.com", "altnews.in",
+    "boomlive.in", "factchecker.in", "snopes.com", "politifact.com",
+    "factcheck.org", "fullfact.org", "vishvasnews.com", "newschecker.in",
+    "tn.gov.in", "india.gov.in", "mohfw.gov.in", "cdc.gov",
+}
+
+REPUTABLE_NEWS_DOMAINS = {
+    "reuters.com", "apnews.com", "bbc.com", "bbc.co.uk", "thehindu.com",
+    "indianexpress.com", "economictimes.indiatimes.com", "ndtv.com",
+    "ndtvprofit.com", "hindustantimes.com", "timesofindia.indiatimes.com",
+    "espncricinfo.com", "cricbuzz.com", "crictracker.com", "sportstar.thehindu.com",
+    "thenewsminute.com", "livemint.com", "business-standard.com",
+    "scroll.in", "indiatoday.in", "news18.com", "firstpost.com",
+    "deccanherald.com", "telegraphindia.com", "nytimes.com",
+    "theguardian.com", "washingtonpost.com", "aljazeera.com",
+    "france24.com", "dw.com", "cnn.com", "cnbc.com", "forbes.com",
+    "wikipedia.org", "wikidata.org", "britannica.com",
+    "nature.com", "sciencemag.org", "thelancet.com",
+    "dinamalar.com", "dailythanthi.com", "vikatan.com", "amarujala.com",
+    "jagran.com", "bhaskar.com", "manoramaonline.com",
+}
+
+# General-purpose acronym/abbreviation expansions for claim normalization & search.
+# (Strictly maps acronyms to full names — contains NO factual answers or outcomes.)
+ABBREVIATION_EXPANSIONS = {
+    # Cricket & IPL teams / tournaments
+    "ipl": "Indian Premier League",
+    "csk": "Chennai Super Kings",
+    "mi": "Mumbai Indians",
+    "rcb": "Royal Challengers Bengaluru",
+    "pbks": "Punjab Kings",
+    "kxip": "Kings XI Punjab",
+    "kkr": "Kolkata Knight Riders",
+    "srh": "Sunrisers Hyderabad",
+    "dc": "Delhi Capitals",
+    "dd": "Delhi Daredevils",
+    "rr": "Rajasthan Royals",
+    "gt": "Gujarat Titans",
+    "lsg": "Lucknow Super Giants",
+    "bcci": "Board of Control for Cricket in India",
+    "icc": "International Cricket Council",
+    "t20": "Twenty20",
+    "odi": "One Day International",
+    "wtc": "World Test Championship",
+    # Other sports / organizations
+    "fifa": "FIFA",
+    "uefa": "UEFA",
+    "nba": "National Basketball Association",
+    "who": "World Health Organization",
+    "un": "United Nations",
+    "unesco": "UNESCO",
+    "nasa": "NASA",
+    "isro": "ISRO",
+    "rbi": "Reserve Bank of India",
+    "ugc": "University Grants Commission",
+    "cbse": "Central Board of Secondary Education",
+    "icse": "ICSE",
+    "tn": "Tamil Nadu",
+    "up": "Uttar Pradesh",
+    "mp": "Madhya Pradesh",
+    "ap": "Andhra Pradesh",
+    "uk": "United Kingdom",
+    "us": "United States",
+    "usa": "United States",
+    "pm": "Prime Minister",
+    "cm": "Chief Minister",
+}
 
 # ---------------------------------------------------------------------------
 # Input Validation Settings
@@ -93,6 +208,8 @@ CLICKBAIT_PHRASES = [
     "gone viral", "mind blowing", "instant cure",
     # Hindi / Hinglish common cues
     "चौंक जाएंगे", "चमत्कारी इलाज", "सच जानिए", "वायरल सच", "100% पक्का",
+    # Tamil common cues
+    "அதிர்ச்சி", "அற்புத மருந்து", "நம்ப முடியாத",
     # Spanish common cues
     "impactante", "no lo podrás creer", "cura milagrosa", "secreto oculto",
 ]
@@ -106,6 +223,8 @@ URGENCY_PHRASES = [
     "government hiding", "red alert",
     # Hindi / Hinglish common cues
     "तुरंत शेयर करें", "सभी को भेजें", "डिलीट होने से पहले",
+    # Tamil common cues
+    "உடனே பகிரவும்", "அனைவருக்கும் அனுப்பவும்",
     # Spanish common cues
     "comparte antes de que lo borren", "reenvía a todos", "urgente",
 ]
@@ -118,6 +237,8 @@ CREDIBILITY_PHRASES = [
     "peer-reviewed", "survey conducted", "data released", "confirmed by",
     # Hindi common cues
     "के अनुसार", "आधिकारिक बयान", "मंत्रालय", "रिपोर्ट के मुताबिक",
+    # Tamil common cues
+    "அதிகாரப்பூர்வ அறிவிப்பு", "அமைச்சகம்", "அறிக்கையின்படி",
     # Spanish common cues
     "según", "informó", "comunicado oficial", "estudio publicado",
 ]
